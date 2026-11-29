@@ -1,0 +1,68 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="sandbox-isolation" name="sandbox-isolation">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="510" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="ホスト側のエージェントループと Docker サンドボックスの隔離境界" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="12" width="1132" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="host_group" value="VPS ホスト側（信頼境界の内側：factory プロセス）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=14;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="58" width="464" height="424" as="geometry" />
+        </mxCell>
+        <mxCell id="h_pi" value="&lt;b style='font-size:14px;color:#0F172A'&gt;Pi エージェントループ（ツール呼び出しを判断）&lt;/b&gt;&lt;br&gt;・beforeToolCall / afterToolCall で入出力を検査・マスク&lt;br&gt;・hand_back(reason) のみコンテナを経由せずホストで完結" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="44" y="112" width="424" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="h_sec" value="&lt;b style='font-size:14px;color:#0F172A'&gt;秘密情報（コンテナ側には一切渡さない）&lt;/b&gt;&lt;br&gt;・SAKURA_AI_API_KEY（さくらのAI Engine 認証）&lt;br&gt;・GitHub App 秘密鍵・短命インストールトークン&lt;br&gt;  ※ git には環境変数で渡し .git/config には書かない" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="44" y="226" width="424" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="h_git" value="&lt;b style='font-size:14px;color:#0F172A'&gt;ホスト側の git commit ＆ 出荷前検査&lt;/b&gt;&lt;br&gt;・git -c core.hooksPath=/dev/null commit（フック実行を無効化）&lt;br&gt;・gitleaks は基準コミットの .gitleaksignore を使って走査&lt;br&gt;・追加行の gitleaks:allow も検出扱いにして push を阻止" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E40AF;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="44" y="344" width="424" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_group" value="Docker サンドボックス（非 root / --read-only / cap-drop ALL）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=14;fontStyle=1;fontColor=#9A3412;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="692" y="58" width="464" height="424" as="geometry" />
+        </mxCell>
+        <mxCell id="s_tools" value="&lt;b style='font-size:14px;color:#0F172A'&gt;4 ツール実行（read / write / edit / bash）&lt;/b&gt;&lt;br&gt;・書込前にコンテナ内で realpath -m によりリンク先を検証&lt;br&gt;・シンボリックリンク経由での禁止パス変更を遮断" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="712" y="112" width="424" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ws" value="&lt;b style='font-size:14px;color:#14532D'&gt;/workspace（rw）&lt;/b&gt;&lt;br&gt;コード編集・テスト実行可&lt;br&gt;（作業ディレクトリのみ書込可）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="712" y="224" width="204" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s_gitro" value="&lt;b style='font-size:14px;color:#991B1B'&gt;/workspace/.git（ro）&lt;/b&gt;&lt;br&gt;読み取り専用で重ねマウント&lt;br&gt;bash からの hook 仕込みを拒否" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="932" y="224" width="204" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="s_tmp" value="&lt;b style='font-size:13px;color:#0F172A'&gt;/tmp（tmpfs）&lt;/b&gt;&lt;br&gt;HOME=/tmp のみ設定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="712" y="330" width="204" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="s_net" value="&lt;b style='font-size:13px;color:#991B1B'&gt;外部通信 × 遮断&lt;/b&gt;&lt;br&gt;--network none" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="932" y="330" width="204" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="s_note" value="&lt;b style='font-size:12px;color:#92400E'&gt;※ 依存インストール時のみ一時コンテナで外向き通信を許可&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="712" y="416" width="424" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" value="隔離境界&#10;(環境変数遮断)" style="endArrow=none;html=1;strokeColor=#DC2626;strokeWidth=3;dashed=1;dashPattern=8 5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="62" as="sourcePoint" />
+            <mxPoint x="590" y="484" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sb_a1" value="docker exec&lt;br&gt;(ツール引数・結果)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="468" y="158" as="sourcePoint" />
+            <mxPoint x="712" y="158" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sb_a2" value="編集済み diff のみ回収" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E40AF;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="712" y="268" as="sourcePoint" />
+            <mxPoint x="468" y="396" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="528" y="268" />
+              <mxPoint x="528" y="396" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

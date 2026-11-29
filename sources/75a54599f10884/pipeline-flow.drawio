@@ -1,0 +1,178 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="pipeline-flow" name="pipeline-flow">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="620" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="ジョブの状態機械と自動マージ・ロールバックまでの安全弁" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="12" width="1172" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_worker" value="Worker（1 ジョブずつ実行 / 予算・ターン数・時間上限で監視）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#2563EB;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="58" width="1172" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="s_intake" value="&lt;b style='font-size:14px;color:#0F172A'&gt;1. 受付&lt;/b&gt;&lt;br&gt;署名・許可ユーザー検証&lt;br&gt;/agent → clone &amp; queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="44" y="130" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s_plan" value="&lt;b style='font-size:14px;color:#0F172A'&gt;2. 計画 (planning)&lt;/b&gt;&lt;br&gt;Kimi-K2.7-Code&lt;br&gt;手順・条件・種類を JSON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="240" y="130" width="172" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s_impl" value="&lt;b style='font-size:14px;color:#0F172A'&gt;3. 実装 (implementing)&lt;/b&gt;&lt;br&gt;Kimi-K2.7-Code + Docker&lt;br&gt;read / write / edit / bash" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="448" y="130" width="204" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s_test" value="&lt;b style='font-size:14px;color:#0F172A'&gt;4. 工程内テスト (testing)&lt;/b&gt;&lt;br&gt;Docker 内で実行&lt;br&gt;pnpm run check（LLMなし）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="688" y="130" width="192" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s_judge" value="&lt;b style='font-size:14px;color:#0F172A'&gt;5. 検査 (judging)&lt;/b&gt;&lt;br&gt;Qwen3.6-35B-A3B（別モデル）&lt;br&gt;diff とテスト結果のみで判定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="916" y="130" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s_handback" value="&lt;b style='font-size:13px;color:#854D0E'&gt;hand_back(reason) → handed_back&lt;/b&gt;&lt;br&gt;要件不可・停止条件なら push せず理由を報告" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEFCE8;strokeColor=#CA8A04;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="448" y="238" width="270" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_ship" value="出荷・CI待ち・ステージングデプロイ（Worker を占有せず別ループで進行）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#16A34A;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="24" y="342" width="1172" height="256" as="geometry" />
+        </mxCell>
+        <mxCell id="s_shipcheck" value="&lt;b style='font-size:14px;color:#0F172A'&gt;6. 出荷前 6 条件チェック&lt;/b&gt;&lt;br&gt;gitleaks / diff&lt;=300行 / 禁止パス&lt;br&gt;label / work_type / 検査合格" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="44" y="404" width="228" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="s_block" value="&lt;b style='font-size:13px;color:#991B1B'&gt;push せず失敗報告 (failed)&lt;/b&gt;&lt;br&gt;秘密情報検出 / .github/workflows 変更" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="44" y="520" width="228" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s_draft" value="&lt;b style='font-size:13px;color:#854D0E'&gt;Draft PR（人間がマージ）&lt;/b&gt;&lt;br&gt;feature / no-auto-merge 等で条件未達" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEFCE8;strokeColor=#CA8A04;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="312" y="520" width="240" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ci" value="&lt;b style='font-size:14px;color:#0F172A'&gt;7. PR + auto-merge → CI&lt;/b&gt;&lt;br&gt;GitHub Actions（必須チェック）&lt;br&gt;別ループで見回り（最大 30 分）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="312" y="404" width="240" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="s_merged" value="&lt;b style='font-size:14px;color:#0F172A'&gt;8. 自動マージ&lt;/b&gt;&lt;br&gt;main へ squash&lt;br&gt;push Webhook で次へ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="594" y="404" width="170" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="s_deploy" value="&lt;b style='font-size:14px;color:#0F172A'&gt;9. ステージング反映&lt;/b&gt;&lt;br&gt;docker build &amp; compose&lt;br&gt;/healthz 3回連続 200" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="804" y="404" width="194" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="s_deployed" value="&lt;b style='font-size:15px;color:#14532D'&gt;deployed&lt;/b&gt;&lt;br&gt;PR / Issue へ報告&lt;br&gt;（本番は人間）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1032" y="404" width="144" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="s_rollback" value="&lt;b style='font-size:13px;color:#9F1239'&gt;自動ロールバック ＋ revert PR (rolled_back)&lt;/b&gt;&lt;br&gt;直前の成功イメージに戻して検証・人間用 revert PR 作成" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF1F2;strokeColor=#E11D48;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="804" y="520" width="372" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="204" y="170" as="sourcePoint" />
+            <mxPoint x="240" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="412" y="170" as="sourcePoint" />
+            <mxPoint x="448" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="652" y="170" as="sourcePoint" />
+            <mxPoint x="688" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="170" as="sourcePoint" />
+            <mxPoint x="916" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_tfail" value="テスト失敗 → 差し込み (最大3回)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EA580C;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="784" y="130" as="sourcePoint" />
+            <mxPoint x="570" y="130" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="784" y="108" />
+              <mxPoint x="570" y="108" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_jfail" value="不合格 → やり直し (上限2回)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1044" y="130" as="sourcePoint" />
+            <mxPoint x="510" y="130" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1044" y="92" />
+              <mxPoint x="510" y="92" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_hb" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#CA8A04;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="210" as="sourcePoint" />
+            <mxPoint x="550" y="238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_pass" value="検査合格" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1044" y="210" as="sourcePoint" />
+            <mxPoint x="158" y="404" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1044" y="326" />
+              <mxPoint x="158" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_blk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="158" y="496" as="sourcePoint" />
+            <mxPoint x="158" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_drf" value="条件未達" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#CA8A04;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="272" y="472" as="sourcePoint" />
+            <mxPoint x="312" y="551" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="292" y="472" />
+              <mxPoint x="292" y="551" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_ci" value="6条件通過" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="272" y="434" as="sourcePoint" />
+            <mxPoint x="312" y="434" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_mg" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="552" y="450" as="sourcePoint" />
+            <mxPoint x="594" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_cifail" value="CI 失敗 → 修正 (上限2回)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="344" y="404" as="sourcePoint" />
+            <mxPoint x="448" y="195" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="344" y="310" />
+              <mxPoint x="430" y="310" />
+              <mxPoint x="430" y="195" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_dp" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="764" y="450" as="sourcePoint" />
+            <mxPoint x="804" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_ok" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="998" y="450" as="sourcePoint" />
+            <mxPoint x="1032" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p_rb" value="失敗" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E11D48;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="901" y="496" as="sourcePoint" />
+            <mxPoint x="901" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

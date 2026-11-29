@@ -1,0 +1,115 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="architecture" name="architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="690" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="全体アーキテクチャ（さくらのVPS × さくらのAI Engine）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="12" width="1192" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="gh_group" value="GitHub" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="24" y="64" width="228" height="388" as="geometry" />
+        </mxCell>
+        <mxCell id="gh_issue" value="&lt;b style='font-size:16px;color:#0F172A'&gt;Issue コメント&lt;/b&gt;&lt;br&gt;/agent で依頼を起動&lt;br&gt;完了・失敗レポートを投稿" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="42" y="114" width="192" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="gh_ci" value="&lt;b style='font-size:16px;color:#0F172A'&gt;GitHub Actions (CI)&lt;/b&gt;&lt;br&gt;lint / typecheck / 全テスト&lt;br&gt;docker build / gitleaks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="42" y="214" width="192" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="gh_pr" value="&lt;b style='font-size:16px;color:#0F172A'&gt;PR / ブランチ保護&lt;/b&gt;&lt;br&gt;条件達成 → auto-merge&lt;br&gt;未達・要確認 → Draft PR&lt;br&gt;失敗時 → revert PR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="42" y="324" width="192" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="human" value="&lt;b style='font-size:16px;color:#0F172A'&gt;人間（運用者）&lt;/b&gt;&lt;br&gt;・Issue で /agent を依頼&lt;br&gt;・Draft PR / revert PR 確認&lt;br&gt;・本番デプロイの判断・実施" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="24" y="496" width="228" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="vps_group" value="さくらのVPS（4G プラン / Ubuntu 24.04 / 常時稼働）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8F9;strokeColor=#DB4D6D;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#9F1239;" vertex="1" parent="1">
+          <mxGeometry x="326" y="64" width="566" height="596" as="geometry" />
+        </mxCell>
+        <mxCell id="caddy" value="&lt;b style='font-size:14px;color:#9F1239'&gt;Caddy（リバースプロキシ / HTTPS・Let's Encrypt via sslip.io）&lt;/b&gt;&lt;br&gt;/webhook・/healthz を転送  ｜  /status は Basic 認証  ｜  staging 公開" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DB4D6D;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="348" y="114" width="522" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="factory" value="&lt;b style='font-size:14px;color:#1E3A8A'&gt;factory（Node.js 24 / systemd）&lt;/b&gt;&lt;br&gt;・Hono (/webhook /status)&lt;br&gt;・SQLite (WAL) キュー・記録&lt;br&gt;・自前の状態機械 (1ジョブずつ)&lt;br&gt;・Pi ループ + 予算ゲート&lt;br&gt;・APIキー / App秘密鍵を保持&lt;br&gt;・CI待ち &amp; デプロイは別ループ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="348" y="218" width="246" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="sandbox" value="&lt;b style='font-size:14px;color:#9A3412'&gt;Docker サンドボックス&lt;/b&gt;&lt;br&gt;・4ツール (read/write/edit/bash)&lt;br&gt;・--network none&lt;br&gt;・--read-only / 非 root&lt;br&gt;・.git は :ro 重ねマウント&lt;br&gt;・CPU / メモリ / PIDs 上限&lt;br&gt;・工程内テスト (pnpm check)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="632" y="218" width="230" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="staging" value="&lt;b style='font-size:14px;color:#14532D'&gt;staging（デモアプリ / docker compose）&lt;/b&gt;&lt;br&gt;・main push を受けてビルド → コンテナ入れ替え → /healthz 3回連続 200&lt;br&gt;・失敗時は直前の成功イメージへ自動ロールバック ＋ revert PR を作成&lt;br&gt;・factory とは別 Docker ネットワーク / 127.0.0.1 のみ公開 / 非 root" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="348" y="516" width="514" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ai_group" value="さくらのAI Engine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#4C1D95;" vertex="1" parent="1">
+          <mxGeometry x="982" y="64" width="234" height="388" as="geometry" />
+        </mxCell>
+        <mxCell id="ai_zdr" value="&lt;b style='font-size:16px;color:#4C1D95'&gt;国産推論・ZDR&lt;/b&gt;&lt;br&gt;入出力を学習・保存しない&lt;br&gt;無償枠: 月 3,000 リクエスト" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="114" width="198" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="ai_kimi" value="&lt;b style='font-size:16px;color:#4C1D95'&gt;計画役・実装役&lt;/b&gt;&lt;br&gt;preview/Kimi-K2.7-Code&lt;br&gt;（ツール呼び出し対応）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="214" width="198" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="ai_qwen" value="&lt;b style='font-size:16px;color:#4C1D95'&gt;検査役（別系統モデル）&lt;/b&gt;&lt;br&gt;preview/Qwen3.6-35B-A3B&lt;br&gt;比較用: preview/gemma-4-31B-it&lt;br&gt;退避先: gpt-oss-120b" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;verticalAlign=middle;align=center;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="324" width="198" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="dev_note" value="&lt;b style='font-size:14px;color:#581C87'&gt;認証・運用ポイント&lt;/b&gt;&lt;br&gt;・OpenAI 互換 Chat Completions&lt;br&gt;・1 ターン = 1 リクエスト消費&lt;br&gt;・429 (約10回/分) は 60秒待機" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#A855F7;strokeWidth=2;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="982" y="496" width="234" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="a_wh" value="Webhook&lt;br&gt;(HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="252" y="148" as="sourcePoint" />
+            <mxPoint x="348" y="148" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_cf" value="/webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DB4D6D;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="184" as="sourcePoint" />
+            <mxPoint x="450" y="218" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_fg" value="PR作成 / レポート" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="348" y="368" as="sourcePoint" />
+            <mxPoint x="252" y="368" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_fs" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EA580C;strokeWidth=2;fontSize=12;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="594" y="348" as="sourcePoint" />
+            <mxPoint x="632" y="348" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_fst" value="build / compose / /healthz" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="474" y="478" as="sourcePoint" />
+            <mxPoint x="474" y="516" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_cs" value="HTTPS&lt;br&gt;公開" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DB4D6D;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="870" y="148" as="sourcePoint" />
+            <mxPoint x="862" y="578" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="878" y="148" />
+              <mxPoint x="878" y="578" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_fa" value="OpenAI 互換 API&lt;br&gt;(推論リクエスト)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="218" as="sourcePoint" />
+            <mxPoint x="982" y="260" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="540" y="198" />
+              <mxPoint x="937" y="198" />
+              <mxPoint x="937" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_hg" value="承認 / マージ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=2;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=none;dashed=1;dashPattern=6 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="138" y="496" as="sourcePoint" />
+            <mxPoint x="138" y="452" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
